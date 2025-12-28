@@ -58,6 +58,55 @@ function getTotal(log) {
   }, { calorie: 0, protein: 0, fat: 0, carb: 0 });
 }
 
+// --- 記録削除関数 ---
+function deleteLogEntry(index) {
+  if (confirm('この記録を削除しますか？')) {
+    todayLog.splice(index, 1);
+    localStorage.setItem(storageKey, JSON.stringify(todayLog));
+    updateTodayLog();
+    updateSummary();
+  }
+}
+
+// --- 今日の記録一覧を更新 ---
+function updateTodayLog() {
+  const logContainer = document.getElementById('today-log');
+
+  if (todayLog.length === 0) {
+    logContainer.innerHTML = '<p style="color: #888;">まだ記録がありません</p>';
+    return;
+  }
+
+  logContainer.innerHTML = `
+    <table class="log-table">
+      <thead>
+        <tr>
+          <th>食品名</th>
+          <th>グラム</th>
+          <th>カロリー</th>
+          <th>P</th>
+          <th>F</th>
+          <th>C</th>
+          <th></th>
+        </tr>
+      </thead>
+      <tbody>
+        ${todayLog.map((entry, index) => `
+          <tr>
+            <td>${entry.foodName}</td>
+            <td>${entry.gram}g</td>
+            <td>${entry.calorie}kcal</td>
+            <td>${entry.protein}g</td>
+            <td>${entry.fat}g</td>
+            <td>${entry.carb}g</td>
+            <td><button class="delete-btn" onclick="deleteLogEntry(${index})">削除</button></td>
+          </tr>
+        `).join('')}
+      </tbody>
+    </table>
+  `;
+}
+
 // --- 画面更新 ---
 function updateSummary() {
   const total = getTotal(todayLog);
@@ -126,6 +175,7 @@ document.getElementById('input-form').addEventListener('submit', (e) => {
 
     todayLog.push(logEntry);
     localStorage.setItem(storageKey, JSON.stringify(todayLog));
+    updateTodayLog();
     updateSummary();
 
     document.getElementById('food').value = '';
@@ -180,6 +230,7 @@ async function initialize() {
     foods = { ...foods, ...customFoodsData };
   }
   
+  updateTodayLog();
   updateSummary();
   updateFoodsList();
 }
